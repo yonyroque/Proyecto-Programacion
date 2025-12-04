@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Dashboard - Simulación Montecarlo</title>
+    <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 20px }
+      #logs { max-height: 60vh; overflow: auto; border: 1px solid #ddd; padding: 10px }
+      .stat { margin-bottom: 6px }
+    </style>
+  </head>
+  <body>
+    <h2>Dashboard - Simulación Montecarlo</h2>
+    <div><strong>Conexión:</strong> <span id="status">-</span></div>
+    <h3>Estadísticas</h3>
+    <div id="stats"></div>
+    <h3>Resultados (últimos)</h3>
+    <div id="logs"></div>
+
+    <script>
+      const socket = io();
+      const status = document.getElementById('status');
+      const stats = document.getElementById('stats');
+      const logs = document.getElementById('logs');
+
+      socket.on('connect', () => { status.textContent = 'conectado'; });
+      socket.on('disconnect', () => { status.textContent = 'desconectado'; });
+
+      socket.on('stat', (data) => {
+        const d = typeof data === 'object' ? JSON.stringify(data) : data;
+        const el = document.createElement('div'); el.className='stat'; el.textContent = d;
+        stats.prepend(el);
+        if (stats.children.length>20) stats.removeChild(stats.lastChild);
+      });
+
+      socket.on('result', (data) => {
+        const el = document.createElement('div'); el.textContent = JSON.stringify(data);
+        logs.prepend(el);
+        if (logs.children.length>200) logs.removeChild(logs.lastChild);
+      });
+    </script>
+  </body>
+</html>
